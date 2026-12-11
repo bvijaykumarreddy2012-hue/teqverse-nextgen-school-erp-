@@ -46,7 +46,8 @@ class UserProfileConsolidationTest extends TestCase
 
     public function test_avatar_upload_preserves_the_real_image_extension(): void
     {
-        Storage::fake('local');
+        $disk = config('filesystems.default');
+        Storage::fake($disk);
 
         [$teacher, $profile] = $this->makeTeacherWithProfile();
 
@@ -59,7 +60,7 @@ class UserProfileConsolidationTest extends TestCase
         $storedPath = $profile->fresh()->avatar;
 
         $this->assertStringEndsWith('.png', $storedPath);
-        Storage::disk('local')->assertExists($storedPath);
+        Storage::disk($disk)->assertExists($storedPath);
     }
 
     public function test_avatar_upload_still_works_for_a_jpg_image(): void

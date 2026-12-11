@@ -67,11 +67,7 @@ class ImpersonationSecurityTest extends TestCase
         $school = School::factory()->create();
         $schoolAdmin = User::factory()->schoolAdmin()->for($school)->create();
 
-        $controller = new \App\Http\Controllers\Auth\ImpersonateController();
-        $this->actingAs($siteAdmin);
-
-        $response = $controller->schoolAdminimpersonate($schoolAdmin->id);
-
-        $this->assertTrue($response->isRedirect('/admin/dashboard'));
-    }
-}
+        $this->actingAs($siteAdmin)
+            ->get('/schooladmin/'.$schoolAdmin->id.'/impersonate')
+            ->assertRedirect('/admin/dashboard');
+    }}

@@ -9,14 +9,12 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Traits\Common;
-use App\Traits\MSG91;
 use Exception;
 use Illuminate\Http\Request;
 
 class TestController extends Controller
 {
     use Common;
-    use MSG91;
 
     public function index(Request $request)
     {
@@ -49,11 +47,5 @@ class TestController extends Controller
         } catch (Exception $e) {
         }
 
-    }
-
-    public function checksms()
-    {
-        $content = 'Hai';
-        $this->sendSMS($content, '919042781117');
     }
 }

@@ -58,7 +58,7 @@ class ImpersonationSecurityTest extends TestCase
 
         $this->actingAs($admin)
             ->get('/teacher/'.$admin->id.'/impersonate')
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     public function test_site_admin_can_impersonate_a_school_admin(): void

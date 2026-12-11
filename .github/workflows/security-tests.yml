@@ -16,7 +16,7 @@ on:
       - feature/teqverse-security-foundation
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: security-tests-${{ github.workflow }}-${{ github.ref }}
@@ -54,19 +54,8 @@ jobs:
       - name: Validate generated Composer lockfile
         run: composer validate --no-check-publish
 
-      - name: Commit generated Composer lockfile
-        if: github.event_name == 'push' && !cancelled()
-        run: |
-          if [ -f composer.lock ]; then
-            git add composer.lock
-          fi
-          if [ -f composer.lock ] && ! git diff --cached --quiet -- composer.lock; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add composer.lock
-            git commit -m "build: add reviewed Composer dependency lockfile"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
+      - name: Audit locked Composer dependencies
+        run: composer audit --locked
 
       - name: Prepare application environment
         run: |

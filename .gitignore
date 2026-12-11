@@ -112,7 +112,6 @@ public/uploads/reports/*
 .env.staging
 /.vapor
 .vapor/*
-composer.lock
 public/demo-school
 
 # Internal/dev working notes - not meant for the open-source root

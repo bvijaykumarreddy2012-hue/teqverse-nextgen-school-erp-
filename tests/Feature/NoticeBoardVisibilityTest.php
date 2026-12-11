@@ -10,6 +10,9 @@ namespace Tests\Feature;
 use App\Models\NoticeBoard;
 use App\Models\School;
 use App\Models\User;
+use App\Models\StudentParentLink;
+use App\Livewire\Teacher\Noticeboard\NoticeboardList;
+use Livewire\Livewire;
 use App\Services\NoticeBoardReaderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -37,11 +40,18 @@ class NoticeBoardVisibilityTest extends TestCase
         $student = User::factory()->student()->for($school)->create();
         $receptionist = User::factory()->receptionist()->for($school)->create();
         $accountant = User::factory()->accountant()->for($school)->create();
+        $parent = User::factory()->parent()->for($school)->create();
 
         $linkA = $this->createStandardLink($school, $year, $teacherA);
         $linkB = $this->createStandardLink($school, $year, $teacherB);
 
         $this->enrollStudent($student, $linkA, $school, $year);
+        StudentParentLink::create([
+            'school_id' => $school->id,
+            'parent_id' => $parent->id,
+            'student_id' => $student->id,
+            'status' => 1,
+        ]);
 
         $schoolNotice = NoticeBoard::factory()->create([
             'school_id' => $school->id, 'academic_year_id' => $year->id,
@@ -71,7 +81,7 @@ class NoticeBoardVisibilityTest extends TestCase
 
         return compact(
             'school', 'year', 'teacherA', 'teacherB', 'student', 'receptionist',
-            'accountant', 'linkA', 'linkB', 'schoolNotice', 'teacherNotice',
+            'accountant', 'parent', 'linkA', 'linkB', 'schoolNotice', 'teacherNotice',
             'classANotice', 'classBNotice', 'expiredNotice'
         );
     }
@@ -85,13 +95,14 @@ class NoticeBoardVisibilityTest extends TestCase
     {
         $s = $this->buildScenario();
 
-        $response = $this->actingAs($s['teacherA'])->get('/teacher/notice/show/list');
+        $this->actingAs($s['teacherA'])->get('/teacher/notices')->assertOk();
 
-        $response->assertOk();
-        $this->assertEqualsCanonicalizing(
-            [$s['schoolNotice']->id, $s['teacherNotice']->id, $s['classANotice']->id],
-            $this->ids($response)
-        );
+        Livewire::actingAs($s['teacherA'])
+            ->test(NoticeboardList::class)
+            ->assertSee($s['schoolNotice']->title)
+            ->assertSee($s['teacherNotice']->title)
+            ->assertSee($s['classANotice']->title)
+            ->assertDontSee($s['classBNotice']->title);
     }
 
     public function test_teacher_web_sees_subject_taught_class_too(): void
@@ -99,9 +110,11 @@ class NoticeBoardVisibilityTest extends TestCase
         $s = $this->buildScenario();
         $this->linkTeacherToSubject($s['teacherA'], $s['linkB'], $s['school'], $s['year']);
 
-        $response = $this->actingAs($s['teacherA'])->get('/teacher/notice/show/list');
+        $this->actingAs($s['teacherA'])->get('/teacher/notices')->assertOk();
 
-        $this->assertContains($s['classBNotice']->id, $this->ids($response));
+        Livewire::actingAs($s['teacherA'])
+            ->test(NoticeboardList::class)
+            ->assertSee($s['classBNotice']->title);
     }
 
     public function test_student_web_sees_own_class_and_school_not_teacher_or_other_class(): void
@@ -186,7 +199,7 @@ class NoticeBoardVisibilityTest extends TestCase
     public function test_parent_api_school_tab_returns_only_school_wide_non_teacher_notices(): void
     {
         $s = $this->buildScenario();
-        Sanctum::actingAs($s['student']);
+        Sanctum::actingAs($s['parent']);
 
         $response = $this->getJson('/api/v2/my-school/notices');
 
@@ -198,7 +211,7 @@ class NoticeBoardVisibilityTest extends TestCase
     public function test_parent_api_class_tab_returns_only_that_students_class(): void
     {
         $s = $this->buildScenario();
-        Sanctum::actingAs($s['student']);
+        Sanctum::actingAs($s['parent']);
 
         $response = $this->getJson('/api/v2/notices/'.$s['student']->id);
 

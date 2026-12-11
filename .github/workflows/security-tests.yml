@@ -1,0 +1,98 @@
+name: Security foundation tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**.php'
+      - 'composer.json'
+      - 'composer.lock'
+      - 'phpunit.xml'
+      - '.github/workflows/security-tests.yml'
+  push:
+    branches:
+      - feature/teqverse-security-foundation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-tests:
+    name: PHP 8.4 security and regression suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_sqlite, tokenizer, xml, zip
+
+      - name: Validate Composer manifest
+        run: composer validate --no-check-lock --no-check-publish
+
+      - name: Install locked dependencies or resolve initial lock
+        run: |
+          if [ -f composer.lock ]; then
+            composer install --no-interaction --prefer-dist --no-progress --no-scripts
+          else
+            composer update --no-interaction --prefer-dist --no-progress --no-scripts
+          fi
+
+      - name: Validate generated Composer lockfile
+        run: composer validate --no-check-publish
+
+      - name: Audit locked Composer dependencies
+        run: composer audit --locked --abandoned=report
+
+      - name: Prepare application environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_DRIVER: array
+          SESSION_DRIVER: array
+          QUEUE_DRIVER: sync
+          MAIL_MAILER: array
+
+      - name: Run targeted security regression tests
+        run: |
+          vendor/bin/phpunit tests/Feature/SecurityFoundationRoutesTest.php
+          vendor/bin/phpunit tests/Feature/ParentTenantBoundaryTest.php
+          vendor/bin/phpunit tests/Feature/FeedCrossTenantScopingTest.php
+          vendor/bin/phpunit tests/Feature/TaskCrossTenantScopingTest.php
+          vendor/bin/phpunit tests/Feature/ImpersonationSecurityTest.php
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_DRIVER: array
+          SESSION_DRIVER: array
+          QUEUE_DRIVER: sync
+          MAIL_MAILER: array
+
+      - name: Run complete PHPUnit suite
+        run: vendor/bin/phpunit
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_DRIVER: array
+          SESSION_DRIVER: array
+          QUEUE_DRIVER: sync
+          MAIL_MAILER: array

@@ -51,7 +51,7 @@ class ParentTenantBoundaryTest extends TestCase
             'school_id' => $school->id,
             'parent_id' => $teacher->id,
             'student_id' => $student->id,
-            'status' => 'active',
+            'status' => 1,
         ]);
 
         Sanctum::actingAs($teacher);

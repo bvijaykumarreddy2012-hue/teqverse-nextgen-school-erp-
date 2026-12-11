@@ -5,11 +5,11 @@
  * (c) 2025 GegoSoft Technologies and GegoK12 Contributors
  */
 
-namespace App\\Http\\Controllers\\Auth;
+namespace App\Http\Controllers\Auth;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\User;
-use Illuminate\\Support\\Facades\\Auth;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class ImpersonateController extends Controller
 {

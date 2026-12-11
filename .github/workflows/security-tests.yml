@@ -40,7 +40,7 @@ jobs:
           extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_sqlite, tokenizer, xml, zip
 
       - name: Validate Composer manifest
-        run: composer validate --no-check-publish
+        run: composer validate --no-check-lock --no-check-publish
 
       - name: Install locked dependencies or resolve initial lock
         run: |
@@ -50,10 +50,16 @@ jobs:
             composer update --no-interaction --prefer-dist --no-progress --no-scripts
           fi
 
+      - name: Validate generated Composer lockfile
+        run: composer validate --no-check-publish
+
       - name: Commit generated Composer lockfile
         if: github.event_name == 'push' && !cancelled()
         run: |
-          if [ -f composer.lock ] && ! git diff --quiet -- composer.lock; then
+          if [ -f composer.lock ]; then
+            git add composer.lock
+          fi
+          if [ -f composer.lock ] && ! git diff --cached --quiet -- composer.lock; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add composer.lock

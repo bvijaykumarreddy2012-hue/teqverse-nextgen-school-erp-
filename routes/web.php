@@ -21,7 +21,7 @@ Route::get('/library/{id}/impersonate', 'Auth\ImpersonateController@librarianimp
 Route::get('/student/{id}/impersonate', 'Auth\ImpersonateController@studentimpersonate')->middleware('auth', 'schooladmin');
 Route::get('/teacher/impersonate/stop', 'Auth\ImpersonateController@stopImpersonate')->middleware('auth');
 
-Route::get('/schooladmin/{id}/impersonate', 'Auth\ImpersonateController@schoolAdminimpersonate')->middleware('auth', 'superadmin');
+Route::get('/schooladmin/{id}/impersonate', 'Auth\ImpersonateController@schoolAdminimpersonate')->middleware('auth', 'siteadmin');
 
 // Email Verification for Member
 Route::get('/emailverification/{token}', 'Auth\EmailVerificationController@emailverification');

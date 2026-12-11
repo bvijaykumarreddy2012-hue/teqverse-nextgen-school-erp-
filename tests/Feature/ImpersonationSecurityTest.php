@@ -5,12 +5,12 @@
  * (c) 2026 GegoSoft Technologies and GegoK12 Contributors
  */
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\School;
-use App\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\School;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class ImpersonationSecurityTest extends TestCase
 {
@@ -67,7 +67,7 @@ class ImpersonationSecurityTest extends TestCase
         $school = School::factory()->create();
         $schoolAdmin = User::factory()->schoolAdmin()->for($school)->create();
 
-        $controller = new \\App\\Http\\Controllers\\Auth\\ImpersonateController();
+        $controller = new \App\Http\Controllers\Auth\ImpersonateController();
         $this->actingAs($siteAdmin);
 
         $response = $controller->schoolAdminimpersonate($schoolAdmin->id);

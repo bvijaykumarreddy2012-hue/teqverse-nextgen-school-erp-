@@ -1,0 +1,73 @@
+name: Security foundation tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**.php'
+      - 'composer.json'
+      - 'phpunit.xml'
+      - '.github/workflows/security-tests.yml'
+  push:
+    branches:
+      - feature/teqverse-security-foundation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-tests:
+    name: PHP 8.4 security regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_sqlite, tokenizer, xml, zip
+
+      - name: Validate Composer manifest
+        run: composer validate --no-check-lock --no-check-publish
+
+      - name: Resolve and install dependencies
+        run: composer update --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Prepare application environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_DRIVER: array
+          SESSION_DRIVER: array
+          QUEUE_DRIVER: sync
+          MAIL_MAILER: array
+
+      - name: Run security regression tests
+        run: |
+          vendor/bin/phpunit tests/Feature/SecurityFoundationRoutesTest.php
+          vendor/bin/phpunit tests/Feature/ParentTenantBoundaryTest.php
+          vendor/bin/phpunit tests/Feature/FeedCrossTenantScopingTest.php
+          vendor/bin/phpunit tests/Feature/TaskCrossTenantScopingTest.php
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_DRIVER: array
+          SESSION_DRIVER: array
+          QUEUE_DRIVER: sync
+          MAIL_MAILER: array

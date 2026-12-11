@@ -211,7 +211,7 @@ class NoticeBoardVisibilityTest extends TestCase
     public function test_parent_api_class_tab_returns_only_that_students_class(): void
     {
         $s = $this->buildScenario();
-        Sanctum::actingAs($s['student']);
+        Sanctum::actingAs($s['parent']);
 
         $response = $this->getJson('/api/v2/notices/'.$s['student']->id);
 

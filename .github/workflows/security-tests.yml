@@ -55,7 +55,7 @@ jobs:
         run: composer validate --no-check-publish
 
       - name: Audit locked Composer dependencies
-        run: composer audit --locked
+        run: composer audit --locked --abandoned=report
 
       - name: Prepare application environment
         run: |

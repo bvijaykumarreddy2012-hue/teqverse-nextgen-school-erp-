@@ -70,4 +70,6 @@ class ImpersonationSecurityTest extends TestCase
         $this->actingAs($siteAdmin)
             ->get('/schooladmin/'.$schoolAdmin->id.'/impersonate')
             ->assertRedirect('/admin/dashboard');
-    }}
+    }
+}
+

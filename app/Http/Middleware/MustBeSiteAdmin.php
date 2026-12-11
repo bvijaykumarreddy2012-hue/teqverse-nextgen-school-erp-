@@ -8,53 +8,43 @@ use Illuminate\Http\Request;
 class MustBeSiteAdmin
 {
     /**
-     * Handle an incoming request.
+     * Ensure the request is authenticated before evaluating role methods.
      *
      * @param  Request  $request
+     * @param  Closure  $next
      * @return mixed
      */
     public function handle($request, Closure $next)
     {
-        if (\Auth::user()->isSiteAdmin()) {
+        $user = $request->user();
+
+        if (!$user) {
+            return redirect()->guest(route('login'));
+        }
+
+        if ($user->isSiteAdmin()) {
             return $next($request);
         }
 
-        if (\Auth::user()->isAdmin()) {
-            return redirect('/admin/dashboard');
+        $redirects = [
+            'isAdmin' => '/admin/dashboard',
+            'isTeacher' => '/teacher/dashboard',
+            'isStudent' => '/student/dashboard',
+            'isLibrarian' => '/library/dashboard',
+            'isAlumni' => '/alumni/dashboard',
+            'isReceptionist' => '/receptionist/dashboard',
+            'isAccountant' => '/accountant/dashboard',
+            'isStockKeeper' => '/stock/stockproduct/show',
+            'isNonTeachingStaff' => '/nonteaching/dashboard',
+            'isParent' => '/parent/dashboard',
+        ];
+
+        foreach ($redirects as $roleCheck => $destination) {
+            if ($user->{$roleCheck}()) {
+                return redirect($destination);
+            }
         }
 
-        if (\Auth::user()->isTeacher()) {
-            return redirect('/teacher/dashboard');
-        }
-
-        if (\Auth::user()->isStudent()) {
-            return redirect('/student/dashboard');
-        }
-
-        if (\Auth::user()->isLibrarian()) {
-            return redirect('/library/dashboard');
-        }
-
-        if (\Auth::user()->isAlumni()) {
-            return redirect('/alumni/dashboard');
-        }
-
-        if (\Auth::user()->isReceptionist()) {
-            return redirect('/receptionist/dashboard');
-        }
-
-        if (\Auth::user()->isAccountant()) {
-            return redirect('/accountant/dashboard');
-        }
-
-        if (\Auth::user()->isStockKeeper()) {
-            return redirect('/stock/stockproduct/show');
-        }
-
-        if (\Auth::user()->isNonTeachingStaff()) {
-            return redirect('/nonteaching/dashboard');
-        }
-
-        abort(404);
+        abort(403, 'You are not authorized to access the site administration area.');
     }
 }

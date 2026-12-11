@@ -86,6 +86,7 @@ jobs:
           vendor/bin/phpunit tests/Feature/ParentTenantBoundaryTest.php
           vendor/bin/phpunit tests/Feature/FeedCrossTenantScopingTest.php
           vendor/bin/phpunit tests/Feature/TaskCrossTenantScopingTest.php
+          vendor/bin/phpunit tests/Feature/ImpersonationSecurityTest.php
         env:
           APP_ENV: testing
           DB_CONNECTION: sqlite
